@@ -76,12 +76,14 @@ Not yet verified on a phone:
 - Frame rate on long runs.
 
 Not built yet (in rough order):
-1. **LAN multiplayer, phase 1.** Networking core is DONE and passes CI (`net.gd`, `ci/net_test.gd`,
-   workflow `net.yml`, run manually; it starts two game copies on one machine and checks: host makes a room,
-   another copy joins by address, another finds the room on the network and joins by its code, roster shows
-   2 players, the host's start reaches the client). **Still to do:** the on-screen part: Host / Join buttons in the
-   menu, a lobby screen (code, players, Start for the host), a join screen (lobby list plus a code box), and
-   making `Net` an autoload in `project.godot`. Not yet tested on real phones.
+1. **LAN multiplayer, phase 1: DONE in code, passes CI, NOT yet tested on phones.**
+   `net.gd` (autoload `Net`: host, find rooms by broadcast, join by code or address, roster sync, host start) and
+   `lobby.gd` (screens: MULTIPLAYER button in the menu, HOST ROOM shows the code and players, JOIN ROOM lists rooms
+   on the Wi-Fi and has a code box, START and LEAVE). `ci/net_test.gd` + workflow `net.yml` (manual) runs two game
+   copies on one machine: join by address and join by code both pass.
+   **To check on phones:** two phones on one hotspot, one hosts, the other joins by the list and by code.
+   Also confirm the Android build's manifest includes the internet permission (Godot 4 is expected to include it
+   by default; the export file does not set it).
 2. LAN multiplayer, phase 2: shared racing (positions passed through the host's phone).
 3. LAN multiplayer, phase 3: gun power-ups; last runner standing wins.
 4. Lane-edge hit rule (needs a visible curb or road edge first).
