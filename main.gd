@@ -109,6 +109,9 @@ var counting := false
 var model_base_y := 0.0
 var count_t := 0.0
 var play_btn: Button
+var multi_btn: Control
+var lobby: Node
+const MULTI_RECT := Rect2(160, 780, 400, 100)
 var retry_btn: Button
 const PLAY_RECT := Rect2(210, 900, 300, 120)
 const PAUSE_RECT := Rect2(24, 40, 96, 96)
@@ -1096,6 +1099,7 @@ func _refresh_menu_buttons() -> void:
 	play_btn.visible = menu
 	retry_btn.visible = state == State.DEAD
 	settings_btn.visible = menu
+	multi_btn.visible = menu
 	pause_bg.visible = paused_now
 	resume_btn.visible = paused_now
 	pause_set_btn.visible = paused_now
@@ -1133,6 +1137,10 @@ func _make_menus(layer: CanvasLayer) -> void:
 	pause_set_btn = _img_btn(layer, "res://assets/ui/pause_settings.png", PAUSE_SET)
 	home_btn = _img_btn(layer, "res://assets/ui/pause_home.png", PAUSE_HOME)
 	settings_btn = _big_button(layer, "SETTINGS", SETTINGS_RECT)
+	multi_btn = _big_button(layer, "MULTIPLAYER", MULTI_RECT)
+	lobby = load("res://lobby.gd").new()
+	add_child(lobby)
+	lobby.race_requested.connect(_on_race_requested)
 	_make_vignette(layer)
 	# settings screen: one volume slider, reset and back
 	set_panel = Control.new()
@@ -1218,7 +1226,7 @@ func _load_settings() -> void:
 func _open_settings() -> void:
 	settings_open = true
 	set_panel.visible = true
-	for b in [play_btn, retry_btn, settings_btn, resume_btn, pause_set_btn, home_btn, pause_btn]:
+	for b in [play_btn, retry_btn, settings_btn, multi_btn, resume_btn, pause_set_btn, home_btn, pause_btn]:
 		if b != null:
 			b.visible = false
 
@@ -1252,6 +1260,10 @@ func _toggle_pause() -> void:
 		counting = true
 		count_t = 3.0
 	_refresh_menu_buttons()
+
+
+func _on_race_requested() -> void:
+	_start_game()
 
 
 func _go_home() -> void:
@@ -1383,6 +1395,8 @@ func _hit(r: Rect2, p: Vector2) -> bool:
 
 
 func _input(e: InputEvent) -> void:
+	if lobby != null and lobby.is_open():
+		return
 	if exit_panel != null and exit_panel.visible:
 		if e is InputEventScreenTouch and e.pressed:
 			if _hit(EXIT_RECT, e.position):
@@ -1405,6 +1419,9 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and e.pressed:
 		if state == State.MENU and _hit(SETTINGS_RECT, e.position):
 			_open_settings()
+			return
+		if state == State.MENU and _hit(MULTI_RECT, e.position):
+			lobby.open()
 			return
 		if state == State.PLAY and paused:
 			if _hit(PAUSE_RESUME, e.position):
