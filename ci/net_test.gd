@@ -9,6 +9,8 @@ var roster := {}
 var started := false
 var finished := false
 var stage := 0
+var frames := 0
+var begun := false
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -19,6 +21,9 @@ func _initialize() -> void:
 	net.roster_changed.connect(_on_roster)
 	net.match_started.connect(_on_started)
 	net.failed.connect(_on_failed)
+
+# the multiplayer system is only ready a few frames after start, so act from _process
+func _begin() -> void:
 	if role == "host":
 		print("NET host room " + net.host_room("Ann"))
 	else:
@@ -45,6 +50,12 @@ func _finish(code: int, msg: String) -> void:
 func _process(delta: float) -> bool:
 	if finished:
 		return true
+	frames += 1
+	if not begun and frames >= 5:
+		begun = true
+		_begin()
+	if not begun:
+		return false
 	t += delta
 	if t > 40.0:
 		_finish(1, "NET FAIL timeout at stage %d, roster %s" % [stage, str(roster)])
