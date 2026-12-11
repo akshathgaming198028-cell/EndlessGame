@@ -11,6 +11,7 @@ var finished := false
 var stage := 0
 var frames := 0
 var begun := false
+var asked := false
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -25,7 +26,11 @@ func _initialize() -> void:
 # the multiplayer system is only ready a few frames after start, so act from _process
 func _begin() -> void:
 	if role == "host":
+		net.beacon_target = "127.0.0.1"   # this machine stands in for the Wi-Fi broadcast
 		print("NET host room " + net.host_room("Ann"))
+	elif role == "discover":
+		net.join_by_code("", "Bob")       # listens for rooms; joins the first one it hears
+		print("NET client listening for rooms")
 	else:
 		net.connect_direct("127.0.0.1", "Bob")
 		print("NET client connecting")
@@ -74,6 +79,11 @@ func _process(delta: float) -> bool:
 			_finish(0, "NET HOST OK")
 			return true
 	else:
+		if role == "discover" and not asked and not net.open_rooms().is_empty():
+			asked = true
+			var room: Dictionary = net.open_rooms()[0]
+			print("NET client found room " + room["code"])
+			net.join_by_code(room["code"], "Bob")
 		if stage == 0 and roster.size() == 2:
 			print("NET client sees 2 players")
 			stage = 1

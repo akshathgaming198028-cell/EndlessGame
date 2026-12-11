@@ -23,6 +23,7 @@ var found := {}                # code -> {ip, name, count, seen}
 var want_code := ""            # set while joining by code
 var want_timer := 0.0
 var beacon_timer := 0.0
+var beacon_target := "255.255.255.255"  # where room announcements go; the test points this at 127.0.0.1
 
 
 func _ready() -> void:
@@ -48,7 +49,7 @@ func host_room(player_name: String) -> String:
 	roster = {1: my_name}
 	beacon = PacketPeerUDP.new()
 	beacon.set_broadcast_enabled(true)
-	beacon.connect_to_host("255.255.255.255", BEACON_PORT)
+	beacon.connect_to_host(beacon_target, BEACON_PORT)
 	roster_changed.emit(roster)
 	return code
 
