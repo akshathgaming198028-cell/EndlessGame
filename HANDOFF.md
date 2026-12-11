@@ -1,7 +1,8 @@
 # Heist Escape: handoff
 
 Read this first in any new session (any account, any phone). It holds the decisions, the state of the game,
-and how to build and test it. Keep it up to date when something changes.
+and how to build and test it. Keep it up to date when something changes. For what happened so far and the
+mistakes to avoid, read `HISTORY.md` too.
 
 ## Who this is for
 
