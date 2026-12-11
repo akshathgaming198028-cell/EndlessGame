@@ -1,0 +1,45 @@
+name: Net test (two copies on one machine)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.3"
+
+jobs:
+  net:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          set -e
+          BASE=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          wget -q $BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Run the host and a client
+        run: |
+          godot --headless --path . --import || true
+          godot --headless --path . --script res://ci/net_test.gd -- host > host.txt 2>&1 &
+          HOST_PID=$!
+          sleep 3
+          set +e
+          godot --headless --path . --script res://ci/net_test.gd -- client > client.txt 2>&1
+          CLIENT_RC=$?
+          wait $HOST_PID
+          HOST_RC=$?
+          echo "=== host ==="; cat host.txt
+          echo "=== client ==="; cat client.txt
+          grep -E "SCRIPT ERROR|Parse Error|Compile Error" host.txt client.txt && exit 1
+          [ $HOST_RC -eq 0 ] && [ $CLIENT_RC -eq 0 ] || exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: net-logs
+          path: |
+            host.txt
+            client.txt
